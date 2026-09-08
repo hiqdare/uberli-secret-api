@@ -8,6 +8,7 @@ function getCosmosConfig(): {
   databaseId: string;
   secretsId: string;
   statsId: string;
+  preferredLocation: string;
 } {
   const endpoint = process.env.COSMOS_ENDPOINT;
   const key = process.env.COSMOS_KEY;
@@ -20,6 +21,7 @@ function getCosmosConfig(): {
     databaseId: process.env.COSMOS_DB || "secretstore",
     secretsId: process.env.COSMOS_CONTAINER_SECRETS || "secrets",
     statsId: process.env.COSMOS_CONTAINER_STATS || "stats",
+    preferredLocation: process.env.COSMOS_PREFERRED_LOCATION || "Switzerland North",
   };
 }
 
@@ -31,11 +33,11 @@ let _stats: Container | null = null;
 
 function getClient(): CosmosClient {
   if (_client) return _client;
-  const { endpoint, key } = getCosmosConfig();
+  const { endpoint, key, preferredLocation } = getCosmosConfig();
   _client = new CosmosClient({
     endpoint,
     key,
-    connectionPolicy: { preferredLocations: ["Switzerland North"] },
+    connectionPolicy: { preferredLocations: [preferredLocation] },
   });
   return _client;
 }
